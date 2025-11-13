@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naveen Textiles - Quality Fabrics & Fashion</title>
+    <link rel="stylesheet" href="website.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">Naveen Textiles</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#products">Products</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Slideshow -->
+    <section id="home" class="hero">
+        <div class="hero-slideshow">
+            <div class="hero-slide active" id="hero-slides-container">
+                <!-- Slides will be loaded dynamically -->
+                <div class="hero-slide-item active">
+                    <div class="hero-slide-overlay"></div>
+                    <div class="hero-slide-content">
+                        <h1 class="hero-title">Welcome to Naveen Textiles</h1>
+                        <p class="hero-subtitle">Your Destination for Quality Fabrics & Fashion</p>
+                        <p class="hero-description">Discover our exquisite collection of shirts, pants, sarees, and dress materials</p>
+                        <a href="#products" class="cta-button">Explore Our Collection</a>
+                    </div>
+                </div>
+            </div>
+            <button class="hero-nav-btn prev" onclick="changeHeroSlide(-1)">❮</button>
+            <button class="hero-nav-btn next" onclick="changeHeroSlide(1)">❯</button>
+            <div class="hero-dots" id="hero-dots"></div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="products">
+        <div class="container">
+            <h2 class="section-title">Our Products</h2>
+            <p class="section-subtitle">Premium Quality Textiles for Every Occasion</p>
+            
+            <!-- Search Bar -->
+            <div class="search-bar-container">
+                <div class="search-bar">
+                    <input type="text" id="product-search" placeholder="Search products by name, category, color, or description..." class="search-input">
+                    <button class="search-btn" onclick="searchProducts()">
+                        <span class="search-icon">🔍</span>
+                        Search
+                    </button>
+                    <button class="clear-search-btn" onclick="clearSearch()" style="display: none;">
+                        <span>✕</span>
+                    </button>
+                </div>
+                <div id="search-results-count" class="search-results-count"></div>
+            </div>
+            
+            <!-- Advanced Filters -->
+            <div class="advanced-filters">
+                <!-- Category Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Category:</label>
+                    <div class="product-filters">
+                        <button class="filter-btn active" data-category="all">All</button>
+                        <button class="filter-btn" data-category="Shirts">Shirts</button>
+                        <button class="filter-btn" data-category="Pants">Pants</button>
+                        <button class="filter-btn" data-category="Sarees">Sarees</button>
+                        <button class="filter-btn" data-category="Dress Materials">Dress Materials</button>
+                    </div>
+                </div>
+                
+                <!-- Price Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Price Range:</label>
+                    <div class="price-filter">
+                        <select id="price-filter" class="filter-select">
+                            <option value="all">All Prices</option>
+                            <option value="0-500">Under ₹500</option>
+                            <option value="500-1000">₹500 - ₹1,000</option>
+                            <option value="1000-2000">₹1,000 - ₹2,000</option>
+                            <option value="2000-5000">₹2,000 - ₹5,000</option>
+                            <option value="5000+">Above ₹5,000</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Color Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Color:</label>
+                    <div class="color-filter">
+                        <select id="color-filter" class="filter-select">
+                            <option value="all">All Colors</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Size Filter -->
+                <div class="filter-group">
+                    <label class="filter-label">Size:</label>
+                    <div class="size-filter">
+                        <select id="size-filter" class="filter-select">
+                            <option value="all">All Sizes</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Sort By -->
+                <div class="filter-group">
+                    <label class="filter-label">Sort By:</label>
+                    <div class="sort-filter">
+                        <select id="sort-filter" class="filter-select">
+                            <option value="default">Default</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="name">Name: A to Z</option>
+                            <option value="newest">Newest First</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Clear Filters -->
+                <div class="filter-group">
+                    <button class="clear-filters-btn" onclick="clearAllFilters()">Clear All Filters</button>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="shop-products-grid" id="shop-products">
+                <!-- Products will be loaded dynamically -->
+            </div>
+            
+            <!-- Shopping Cart Button -->
+            <div class="cart-float" onclick="toggleCart()">
+                🛒 <span id="cart-count">0</span>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+    <!-- Shopping Cart Modal -->
+    <div id="cart-modal" class="cart-modal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2>Shopping Cart</h2>
+                <span class="cart-close" onclick="toggleCart()">&times;</span>
+            </div>
+            <div class="cart-items" id="cart-items">
+                <!-- Cart items will be loaded here -->
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cart-total">₹0.00</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">Contact to Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="product-modal">
+        <div class="product-modal-content">
+            <span class="modal-close" onclick="closeProductModal()">&times;</span>
+            <div id="product-detail">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Naveen Textiles</h3>
+                    <p>Your trusted destination for quality fabrics and fashion.</p>
+                    <p style="margin-top: 1rem;"><strong>Business Hours:</strong><br>9:00 AM - 8:00 PM<br>Open All Days</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#products">Products</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Visit Us Today</h4>
+                    <p><strong>📞 Phone:</strong><br><a href="tel:9390429873" style="color: var(--light); text-decoration: underline;">9390429873</a></p>
+                    <p><strong>✉️ Email:</strong><br><a href="mailto:naveentextiles348@gmail.com" style="color: var(--light); text-decoration: underline;">naveentextiles348@gmail.com</a></p>
+                    <p><strong>📍 Address:</strong><br>P8XV+MCJ, Ramachandra Rd<br>RS Pet, Kuppam<br>Andhra Pradesh 517425</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Location</h4>
+                    <div class="footer-map">
+                        <iframe 
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3868.5!2d78.34875!3d12.74875!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTLCsDQ0JzU1LjUiTiA3OMKwMjAnNTUuNSJF!5e0!3m2!1sen!2sin!4v1234567890"
+                            width="100%" 
+                            height="200" 
+                            style="border:0; border-radius: 8px;" 
+                            allowfullscreen="" 
+                            loading="lazy">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Naveen Textiles. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="website.js"></script>
+</body>
+</html>

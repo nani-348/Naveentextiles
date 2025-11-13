@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Naveen Textiles, Kuppam</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Authentication Check -->
+    <script>
+        // Check if user is logged in
+        if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <!-- Landing Page -->
+    <div id="landingPage" class="landing-page">
+        <div class="landing-container">
+            <h1 class="landing-title">Naveen Textiles, Kuppam</h1>
+            <p class="landing-subtitle">Select a section to manage</p>
+            
+            <div class="section-cards">
+                <div class="section-card" onclick="selectSection('dashboard')">
+                    <div class="card-icon">📊</div>
+                    <h2>Dashboard</h2>
+                    <p>View overall statistics, profits, and recent transactions</p>
+                </div>
+                
+                <div class="section-card" onclick="selectSection('sales')">
+                    <div class="card-icon">💰</div>
+                    <h2>Sales</h2>
+                    <p>Record new sales and view sales history</p>
+                </div>
+                
+                <div class="section-card" onclick="selectSection('investment')">
+                    <div class="card-icon">📦</div>
+                    <h2>Investment</h2>
+                    <p>Track inventory purchases and costs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainApp" style="display: none;">
+        <header>
+            <h1>Naveen Textiles, Kuppam</h1>
+            <div class="user-info">
+                <span id="currentDate"></span>
+                <button class="btn-back" onclick="goBackToLanding()">← Back</button>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="tab-btn" onclick="showTab('sales')">Sales</button>
+            <button class="tab-btn" onclick="showTab('investment')">Investment</button>
+            <button class="tab-btn" onclick="showTab('stock')">Stock</button>
+            <button class="tab-btn" onclick="showTab('reports')">Reports</button>
+            <button class="tab-btn" onclick="showTab('analytics')">Analytics</button>
+            <button class="tab-btn" onclick="showTab('expenses')">Expenses</button>
+            <button class="tab-btn" onclick="showTab('payments')">Payments</button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <!-- Filters Section -->
+            <div class="filters-section">
+                <h3>📅 Filter Data</h3>
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label>Time Period</label>
+                        <select id="timePeriodFilter" onchange="applyFilters()">
+                            <option value="today">Today</option>
+                            <option value="week">This Week</option>
+                            <option value="month" selected>This Month</option>
+                            <option value="year">This Year</option>
+                            <option value="all">All Time</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Date Range</label>
+                        <input type="date" id="startDate" onchange="applyFilters()">
+                        <span>to</span>
+                        <input type="date" id="endDate" onchange="applyFilters()">
+                    </div>
+                    <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>💰 Total Sales</h3>
+                    <p class="stat-value" id="totalSales">₹0</p>
+                    <span class="stat-label" id="salesLabel">This Month</span>
+                    <span class="stat-trend" id="salesTrend"></span>
+                </div>
+                <div class="stat-card">
+                    <h3>📦 Total Investment</h3>
+                    <p class="stat-value" id="totalInvestment">₹0</p>
+                    <span class="stat-label" id="investmentLabel">This Month</span>
+                    <span class="stat-trend" id="investmentTrend"></span>
+                </div>
+                <div class="stat-card profit-card">
+                    <h3>📈 Net Profit</h3>
+                    <p class="stat-value" id="netProfit">₹0</p>
+                    <span class="stat-label" id="profitLabel">This Month</span>
+                    <span class="stat-trend" id="profitTrend"></span>
+                </div>
+                <div class="stat-card">
+                    <h3>🛍️ Items Sold</h3>
+                    <p class="stat-value" id="itemsSold">0</p>
+                    <span class="stat-label" id="itemsLabel">This Month</span>
+                    <span class="stat-trend" id="itemsTrend"></span>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="charts-row">
+                <div class="chart-box">
+                    <h3>📊 Sales vs Investment Trend</h3>
+                    <canvas id="salesInvestmentChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>🥧 Profit Breakdown</h3>
+                    <canvas id="profitPieChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="charts-row">
+                <div class="chart-box">
+                    <h3>📈 Daily Revenue</h3>
+                    <canvas id="dailyRevenueChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>🏆 Top Selling Items</h3>
+                    <canvas id="topItemsChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Analytics Cards -->
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h4>💵 Average Sale Value</h4>
+                    <p class="analytics-value" id="avgSaleValue">₹0</p>
+                </div>
+                <div class="analytics-card">
+                    <h4>📊 Profit Margin</h4>
+                    <p class="analytics-value" id="profitMargin">0%</p>
+                </div>
+                <div class="analytics-card">
+                    <h4>🔄 Total Transactions</h4>
+                    <p class="analytics-value" id="totalTransactions">0</p>
+                </div>
+                <div class="analytics-card">
+                    <h4>📦 Stock Value</h4>
+                    <p class="analytics-value" id="stockValue">₹0</p>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="chart-container">
+                <h3>🕒 Recent Transactions</h3>
+                <div id="recentTransactions" class="transactions-list"></div>
+            </div>
+        </div>
+
+        <!-- Sales Tab -->
+        <div id="sales" class="tab-content">
+            <div class="form-container">
+                <h2>Add New Sale</h2>
+                <form id="salesForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" id="saleItemName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="customerName">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <div class="quantity-input-group">
+                                <button type="button" class="qty-btn" onclick="decrementSaleQuantity()">−</button>
+                                <input type="number" id="saleQuantity" min="1" value="1" required oninput="calculateSaleTotal()">
+                                <button type="button" class="qty-btn" onclick="incrementSaleQuantity()">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Price per Item (₹)</label>
+                            <input type="number" id="salePrice" step="0.01" min="0" required oninput="calculateSaleTotal()">
+                        </div>
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" id="saleTime" required>
+                        </div>
+                    </div>
+                    <div class="form-group total-display">
+                        <label>Total Amount (₹)</label>
+                        <div class="total-amount" id="saleTotalDisplay">₹0.00</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Record Sale</button>
+                </form>
+            </div>
+
+            <div class="data-table">
+                <h3>Sales History</h3>
+                <div class="table-summary">
+                    <span>Total Sales: <strong id="salesHistoryTotal">₹0.00</strong></span>
+                    <span>Total Items: <strong id="salesHistoryItems">0</strong></span>
+                </div>
+                <div id="salesTable"></div>
+            </div>
+        </div>
+
+        <!-- Investment Tab -->
+        <div id="investment" class="tab-content">
+            <div class="form-container">
+                <h2>Add Investment</h2>
+                <form id="investmentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" id="investItemName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Supplier</label>
+                            <input type="text" id="supplierName">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <div class="quantity-input-group">
+                                <button type="button" class="qty-btn" onclick="decrementInvestQuantity()">−</button>
+                                <input type="number" id="investQuantity" min="1" value="1" required oninput="calculateInvestmentTotal()">
+                                <button type="button" class="qty-btn" onclick="incrementInvestQuantity()">+</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Cost per Item (₹)</label>
+                            <input type="number" id="investCost" step="0.01" min="0" required oninput="calculateInvestmentTotal()">
+                        </div>
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" id="investTime" required>
+                        </div>
+                    </div>
+                    <div class="form-group total-display">
+                        <label>Total Amount (₹)</label>
+                        <div class="total-amount" id="investTotalDisplay">₹0.00</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Record Investment</button>
+                </form>
+            </div>
+
+            <div class="data-table">
+                <h3>Investment History</h3>
+                <div class="table-summary">
+                    <span>Total Investment: <strong id="investmentHistoryTotal">₹0.00</strong></span>
+                    <span>Total Items: <strong id="investmentHistoryItems">0</strong></span>
+                </div>
+                <div id="investmentTable"></div>
+            </div>
+        </div>
+
+        <!-- Stock Dashboard Tab -->
+        <div id="stock" class="tab-content">
+            <div class="stock-header">
+                <h2>📦 Stock Management Dashboard</h2>
+                <div class="stock-summary-cards">
+                    <div class="stock-summary-card">
+                        <h4>Total Stock Items</h4>
+                        <p class="stock-summary-value" id="totalStockItems">0</p>
+                    </div>
+                    <div class="stock-summary-card">
+                        <h4>Total Stock Quantity</h4>
+                        <p class="stock-summary-value" id="totalStockQuantity">0</p>
+                    </div>
+                    <div class="stock-summary-card">
+                        <h4>Low Stock Items</h4>
+                        <p class="stock-summary-value warning" id="lowStockItems">0</p>
+                    </div>
+                    <div class="stock-summary-card">
+                        <h4>Out of Stock</h4>
+                        <p class="stock-summary-value danger" id="outOfStockItems">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stock-filters">
+                <input type="text" id="stockSearch" placeholder="🔍 Search items..." oninput="filterStockTable()">
+                <select id="stockStatusFilter" onchange="filterStockTable()">
+                    <option value="all">All Items</option>
+                    <option value="instock">In Stock</option>
+                    <option value="low">Low Stock</option>
+                    <option value="out">Out of Stock</option>
+                </select>
+            </div>
+
+            <div class="data-table">
+                <h3>Stock Details</h3>
+                <div id="stockTable"></div>
+            </div>
+
+            <div class="stock-movements">
+                <h3>📊 Recent Stock Movements</h3>
+                <div id="stockMovements"></div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content">
+            <h2>📊 Reports & Downloads</h2>
+            
+            <div class="report-filters">
+                <div class="form-group">
+                    <label>Report Type</label>
+                    <select id="reportType">
+                        <option value="monthly">Monthly Report</option>
+                        <option value="yearly">Yearly Report</option>
+                        <option value="custom">Custom Date Range</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Month</label>
+                    <select id="reportMonth"></select>
+                </div>
+                <div class="form-group">
+                    <label>Year</label>
+                    <select id="reportYear"></select>
+                </div>
+                <button class="btn btn-primary" onclick="generateReport()">Generate Report</button>
+            </div>
+
+            <div id="reportPreview" class="report-preview">
+                <div class="report-actions">
+                    <button class="btn btn-secondary" onclick="downloadPDF()">📄 Download PDF</button>
+                    <button class="btn btn-secondary" onclick="downloadExcel()">📊 Download Excel</button>
+                    <button class="btn btn-secondary" onclick="printReport()">🖨️ Print</button>
+                </div>
+                <div id="reportContent"></div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="tab-content">
+            <h2>📈 Business Analytics</h2>
+            
+            <div class="analytics-sections">
+                <!-- Profit Margin Analysis -->
+                <div class="analytics-section">
+                    <h3>💰 Profit Margin by Item</h3>
+                    <div id="profitMarginTable"></div>
+                </div>
+
+                <!-- Top Customers -->
+                <div class="analytics-section">
+                    <h3>👥 Top Customers</h3>
+                    <div id="topCustomersTable"></div>
+                </div>
+
+                <!-- Top Suppliers -->
+                <div class="analytics-section">
+                    <h3>🏭 Supplier Performance</h3>
+                    <div id="supplierPerformanceTable"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses Tab -->
+        <div id="expenses" class="tab-content">
+            <h2>💸 Expense Tracking</h2>
+            
+            <div class="form-container">
+                <h3>Add New Expense</h3>
+                <form id="expenseForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Expense Category</label>
+                            <select id="expenseCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Rent">Rent</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Salaries">Salaries</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="expenseAmount" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" id="expenseDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="expenseDescription" placeholder="Brief description">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Expense</button>
+                </form>
+            </div>
+
+            <div class="expense-summary">
+                <h3>Monthly Expense Summary</h3>
+                <div id="expenseSummary"></div>
+            </div>
+
+            <div class="data-table">
+                <h3>Expense History</h3>
+                <div id="expenseTable"></div>
+            </div>
+        </div>
+
+        <!-- Payments Tab -->
+        <div id="payments" class="tab-content">
+            <h2>💳 Payment Tracking</h2>
+            
+            <div class="form-container">
+                <h3>Add Payment Record</h3>
+                <form id="paymentForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Customer Name</label>
+                            <input type="text" id="paymentCustomer" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Total Amount (₹)</label>
+                            <input type="number" id="paymentTotal" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Paid Amount (₹)</label>
+                            <input type="number" id="paymentPaid" step="0.01" min="0" required oninput="calculatePending()">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pending Amount (₹)</label>
+                            <input type="number" id="paymentPending" step="0.01" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Date</label>
+                            <input type="date" id="paymentDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select id="paymentStatus" required>
+                                <option value="Paid">Paid</option>
+                                <option value="Partial">Partial Payment</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <input type="text" id="paymentNotes" placeholder="Payment method, reference, etc.">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Payment Record</button>
+                </form>
+            </div>
+
+            <div class="payment-summary">
+                <div class="summary-card">
+                    <h4>Total Receivable</h4>
+                    <p class="summary-value" id="totalReceivable">₹0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Received</h4>
+                    <p class="summary-value success" id="totalReceived">₹0</p>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Pending</h4>
+                    <p class="summary-value danger" id="totalPending">₹0</p>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <h3>Payment Records</h3>
+                <div class="table-filters">
+                    <select id="paymentStatusFilter" onchange="filterPayments()">
+                        <option value="all">All Payments</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Partial">Partial</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                </div>
+                <div id="paymentTable"></div>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content">
+            <div class="data-table">
+                <h3>Current Inventory</h3>
+                <div id="inventoryTable"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Entry</h2>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <div id="editFormFields"></div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()" style="flex: 1;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
